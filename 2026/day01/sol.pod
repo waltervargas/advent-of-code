@@ -1,0 +1,119 @@
+=pod
+
+=encoding utf8
+
+=head1 NAME
+
+sol.sh - Advent of Code 2026, Day 1: Dusty Shed
+
+=head1 SYNOPSIS
+
+    sh sol.sh
+
+which runs:
+
+    perl -MList::Util=product -nlwe \
+     '$h{$_}++; END { print product +(sort { $h{$b} <=> $h{$a} } keys %h)[0..2] }' \
+    input
+
+=head1 DESCRIPTION
+
+The input is a list of container IDs, one per line. The puzzle asks for
+the three IDs that appear most often, multiplied together.
+
+The solution works in two steps:
+
+=over 4
+
+=item 1. Count
+
+Read every line and count how often each ID appears, using a hash that
+maps ID to count.
+
+=item 2. Report
+
+When the input is done, sort the IDs by their counts (highest first),
+take the first three, and multiply them.
+
+=back
+
+=head1 COMMAND-LINE SWITCHES
+
+=over 4
+
+=item B<-MList::Util=product>
+
+Loads L<List::Util> and imports C<product>, which multiplies all the
+items in a list. Same as C<use List::Util qw(product);>.
+
+=item B<-n>
+
+Wraps the code in C<while (E<lt>E<gt>) { ... }>, so it runs once for each
+input line, with the line in C<$_>.
+
+=item B<-l>
+
+Removes the newline from each input line (C<chomp>) and adds one to each
+C<print>. Without it, the hash keys would be C<"57\n"> rather than C<"57">.
+
+=item B<-w>
+
+Turns on warnings. This catches mistakes such as C<$h{a}> instead of
+C<$h{$a}>, or printing a value that is undefined.
+
+=item B<-e>
+
+The next argument is the program. It must come last in a bundle such as
+C<-nlwe>, because it takes an argument: in C<-lew>, the C<w> would be read
+as the program.
+
+=back
+
+=head1 THE CODE
+
+=over 4
+
+=item C<$h{$_}++;>
+
+Runs for every line. It adds one to the count for the current ID.
+A key that doesn't exist yet starts as C<undef>, which C<++> treats as 0.
+
+=item C<END { ... }>
+
+Runs once, after the C<-n> loop has read the last line. This is where
+the full counts are available.
+
+=item C<sort { $h{$b} E<lt>=E<gt> $h{$a} } keys %h>
+
+Sorts the IDs by their counts. C<E<lt>=E<gt>> compares numbers; putting
+C<$b> before C<$a> sorts from highest to lowest.
+
+=item C<(...)[0..2]>
+
+A list slice: keeps the first three IDs from the sorted list.
+
+=item C<product +(...)>
+
+Multiplies the three IDs. The C<+> is needed: without it, Perl would read
+C<product(...)> as the whole function call and then try to slice its
+result.
+
+=back
+
+=head1 EXAMPLE
+
+With the example list from the puzzle, the counts are 57 (6 times),
+43 (5), 76 (4) and 78 (3), so the answer is C<57 * 43 * 76 = 186276>.
+
+=head1 CAVEATS
+
+If two IDs tie for third place, C<sort> keeps them in the order it got
+them, and that order (from C<keys %h>) is random. The answer may then
+change from one run to the next.
+
+=head1 SEE ALSO
+
+L<perlrun> for the command-line switches, L<perlfunc/sort>,
+L<List::Util>, and the puzzle at L<https://adventofcode.com/2026/day/1>.
+
+=cut
